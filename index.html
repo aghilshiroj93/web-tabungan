@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Aplikasi Tabungan</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      body {
+        font-family: "Poppins", sans-serif;
+      }
+      .card {
+        transition: transform 0.2s, box-shadow 0.2s;
+      }
+      .card:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+      }
+    </style>
+  </head>
+  <body class="bg-gray-50 flex flex-col h-screen">
+    <!-- Konten -->
+    <div id="content" class="flex-1 overflow-y-auto p-4 pb-20">
+      <!-- Dashboard -->
+      <div id="dashboard" class="space-y-4">
+        <div
+          class="bg-gradient-to-r from-blue-500 to-blue-600 p-6 rounded-xl shadow-lg text-white"
+        >
+          <h2 class="text-lg font-medium mb-1">Saldo Total</h2>
+          <p id="saldo" class="text-3xl font-bold">Rp 0</p>
+        </div>
+
+        <div class="grid grid-cols-2 gap-4">
+          <div class="bg-white p-4 rounded-xl shadow card">
+            <div class="flex items-center">
+              <div class="p-2 rounded-full bg-blue-100 mr-3">
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  class="h-6 w-6 text-blue-600"
+                  fill="none"
+                  viewBox="0 0 24 24"
+                  stroke="currentColor"
+                >
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                    d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
+                  />
+                </svg>
+              </div>
+              <div>
+                <p class="text-gray-500 text-sm">Uang Masuk</p>
+                <p id="totalMasuk" class="text-lg font-semibold text-blue-600">
+                  Rp 0
+                </p>
+              </div>
+            </div>
+          </div>
+          <div class="bg-white p-4 rounded-xl shadow card">
+            <div class="flex items-center">
+              <div class="p-2 rounded-full bg-red-100 mr-3">
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  class="h-6 w-6 text-red-600"
+                  fill="none"
+                  viewBox="0 0 24 24"
+                  stroke="currentColor"
+                >
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                    d="M16 8v8m-4-5v5m-4-2v2m-2 4h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"
+                  />
+                </svg>
+              </div>
+              <div>
+                <p class="text-gray-500 text-sm">Uang Keluar</p>
+                <p id="totalKeluar" class="text-lg font-semibold text-red-600">
+                  Rp 0
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="bg-white p-4 rounded-xl shadow card">
+          <h3 class="text-lg font-semibold mb-3 text-gray-700">Grafik Saldo</h3>
+          <canvas id="grafikSaldo" height="180"></canvas>
+        </div>
+      </div>
+
+      <!-- Tambah Data -->
+      <div id="tambah" class="hidden">
+        <div class="bg-white p-6 rounded-xl shadow-lg max-w-md mx-auto">
+          <h2 class="text-xl font-bold mb-6 text-center text-gray-800">
+            Tambah Transaksi
+          </h2>
+          <form id="formTambah" class="space-y-5">
+            <div>
+              <label
+                for="nominal"
+                class="block text-sm font-medium text-gray-700 mb-1"
+                >Nominal</label
+              >
+              <div class="relative rounded-md shadow-sm">
+                <div
+                  class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none"
+                >
+                  <span class="text-gray-500 sm:text-sm">Rp</span>
+                </div>
+                <input
+                  type="number"
+                  id="nominal"
+                  placeholder="0"
+                  class="focus:ring-blue-500 focus:border-blue-500 block w-full pl-12 pr-12 py-3 border-gray-300 rounded-md"
+                  required
+                />
+              </div>
+            </div>
+
+            <div>
+              <label
+                for="jenis"
+                class="block text-sm font-medium text-gray-700 mb-1"
+                >Jenis Transaksi</label
+              >
+              <select
+                id="jenis"
+                class="mt-1 block w-full pl-3 pr-10 py-3 text-base border-gray-300 focus:outline-none focus:ring-blue-500 focus:border-blue-500 rounded-md"
+                required
+              >
+                <option value="">Pilih Jenis</option>
+                <option value="masuk">Uang Masuk</option>
+                <option value="keluar">Uang Keluar</option>
+              </select>
+            </div>
+
+            <button
+              type="submit"
+              class="w-full bg-gradient-to-r from-blue-500 to-blue-600 hover:from-blue-600 hover:to-blue-700 text-white py-3 px-4 rounded-md shadow-md hover:shadow-lg transition-all duration-200 font-medium"
+            >
+              Simpan Transaksi
+            </button>
+          </form>
+        </div>
+      </div>
+
+      <!-- Riwayat -->
+      <div id="riwayat" class="hidden">
+        <div class="bg-white rounded-xl shadow overflow-hidden">
+          <div class="px-6 py-4 border-b border-gray-200">
+            <h2 class="text-xl font-bold text-gray-800">Riwayat Transaksi</h2>
+          </div>
+          <ul id="listRiwayat" class="divide-y divide-gray-200"></ul>
+        </div>
+      </div>
+    </div>
+
+    <!-- Bottom Navigation -->
+    <nav
+      class="bg-white border-t border-gray-200 fixed bottom-0 left-0 right-0 shadow-lg"
+    >
+      <div class="flex justify-around">
+        <button
+          onclick="showTab('dashboard')"
+          class="flex flex-col items-center justify-center p-3 text-blue-600"
+        >
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            class="h-6 w-6"
+            fill="none"
+            viewBox="0 0 24 24"
+            stroke="currentColor"
+          >
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"
+            />
+          </svg>
+          <span class="text-xs mt-1">Dashboard</span>
+        </button>
+        <button
+          onclick="showTab('tambah')"
+          class="flex flex-col items-center justify-center p-3 text-gray-500 hover:text-blue-600"
+        >
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            class="h-6 w-6"
+            fill="none"
+            viewBox="0 0 24 24"
+            stroke="currentColor"
+          >
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              d="M12 6v6m0 0v6m0-6h6m-6 0H6"
+            />
+          </svg>
+          <span class="text-xs mt-1">Tambah</span>
+        </button>
+        <button
+          onclick="showTab('riwayat')"
+          class="flex flex-col items-center justify-center p-3 text-gray-500 hover:text-blue-600"
+        >
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            class="h-6 w-6"
+            fill="none"
+            viewBox="0 0 24 24"
+            stroke="currentColor"
+          >
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"
+            />
+          </svg>
+          <span class="text-xs mt-1">Riwayat</span>
+        </button>
+      </div>
+    </nav>
+
+    <script>
+      let chartInstance;
+
+      function getData() {
+        return JSON.parse(localStorage.getItem("transaksi")) || [];
+      }
+
+      function saveData(data) {
+        localStorage.setItem("transaksi", JSON.stringify(data));
+      }
+
+      function formatRupiah(num) {
+        return "Rp " + num.toLocaleString("id-ID");
+      }
+
+      function updateDashboard() {
+        const data = getData();
+        let totalMasuk = 0;
+        let totalKeluar = 0;
+        let saldo = 0;
+        let tanggalSet = {};
+
+        data.forEach((t) => {
+          if (t.jenis === "masuk") {
+            totalMasuk += t.nominal;
+          } else {
+            totalKeluar += t.nominal;
+          }
+        });
+        saldo = totalMasuk - totalKeluar;
+
+        document.getElementById("saldo").textContent = formatRupiah(saldo);
+        document.getElementById("totalMasuk").textContent =
+          formatRupiah(totalMasuk);
+        document.getElementById("totalKeluar").textContent =
+          formatRupiah(totalKeluar);
+
+        // Data grafik
+        const sorted = [...data].sort(
+          (a, b) => new Date(a.tanggal) - new Date(b.tanggal)
+        );
+        let labels = [];
+        let saldoProgress = [];
+        let currentSaldo = 0;
+        sorted.forEach((t) => {
+          if (!tanggalSet[t.tanggal]) {
+            tanggalSet[t.tanggal] = true;
+            if (t.jenis === "masuk") currentSaldo += t.nominal;
+            else currentSaldo -= t.nominal;
+            labels.push(new Date(t.tanggal).toLocaleDateString("id-ID"));
+            saldoProgress.push(currentSaldo);
+          }
+        });
+
+        if (chartInstance) chartInstance.destroy();
+        const ctx = document.getElementById("grafikSaldo").getContext("2d");
+        chartInstance = new Chart(ctx, {
+          type: "line",
+          data: {
+            labels,
+            datasets: [
+              {
+                label: "Saldo",
+                data: saldoProgress,
+                borderColor: "#3B82F6",
+                backgroundColor: "rgba(59, 130, 246, 0.05)",
+                borderWidth: 2,
+                tension: 0.4,
+                fill: true,
+              },
+            ],
+          },
+          options: {
+            responsive: true,
+            plugins: {
+              legend: {
+                display: false,
+              },
+            },
+            scales: {
+              y: {
+                beginAtZero: false,
+                grid: {
+                  drawBorder: false,
+                },
+              },
+              x: {
+                grid: {
+                  display: false,
+                },
+              },
+            },
+          },
+        });
+      }
+
+      function updateRiwayat() {
+        const list = document.getElementById("listRiwayat");
+        list.innerHTML = "";
+        const data = getData().sort(
+          (a, b) => new Date(b.tanggal) - new Date(a.tanggal)
+        );
+
+        if (data.length === 0) {
+          list.innerHTML = `
+          <li class="py-6 px-4 text-center text-gray-500">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-12 w-12 mx-auto text-gray-300" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+            </svg>
+            <p class="mt-2">Belum ada transaksi</p>
+          </li>
+        `;
+          return;
+        }
+
+        data.forEach((t) => {
+          const li = document.createElement("li");
+          li.className = "px-6 py-4 hover:bg-gray-50 transition-colors";
+          li.innerHTML = `
+          <div class="flex items-center justify-between">
+            <div class="flex items-center">
+              <div class="p-2 rounded-full ${
+                t.jenis === "masuk"
+                  ? "bg-blue-100 text-blue-600"
+                  : "bg-red-100 text-red-600"
+              } mr-3">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  ${
+                    t.jenis === "masuk"
+                      ? '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />'
+                      : '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 8v8m-4-5v5m-4-2v2m-2 4h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />'
+                  }
+                </svg>
+              </div>
+              <div>
+                <p class="text-sm font-medium text-gray-900">${
+                  t.jenis === "masuk" ? "Uang Masuk" : "Uang Keluar"
+                }</p>
+                <p class="text-xs text-gray-500">${new Date(
+                  t.tanggal
+                ).toLocaleDateString("id-ID", {
+                  weekday: "long",
+                  year: "numeric",
+                  month: "long",
+                  day: "numeric",
+                })}</p>
+              </div>
+            </div>
+            <span class="${
+              t.jenis === "masuk"
+                ? "text-blue-600 font-semibold"
+                : "text-red-600 font-semibold"
+            }">
+              ${t.jenis === "masuk" ? "+" : "-"}${formatRupiah(t.nominal)}
+            </span>
+          </div>
+        `;
+          list.appendChild(li);
+        });
+      }
+
+      function showTab(tab) {
+        document.getElementById("dashboard").classList.add("hidden");
+        document.getElementById("tambah").classList.add("hidden");
+        document.getElementById("riwayat").classList.add("hidden");
+        document.getElementById(tab).classList.remove("hidden");
+
+        // Update active nav button
+        document.querySelectorAll("nav button").forEach((btn) => {
+          btn.classList.remove("text-blue-600");
+          btn.classList.add("text-gray-500", "hover:text-blue-600");
+        });
+        document
+          .querySelector(`nav button[onclick="showTab('${tab}')"]`)
+          .classList.add("text-blue-600");
+        document
+          .querySelector(`nav button[onclick="showTab('${tab}')"]`)
+          .classList.remove("text-gray-500", "hover:text-blue-600");
+
+        if (tab === "dashboard") updateDashboard();
+        if (tab === "riwayat") updateRiwayat();
+      }
+
+      document.getElementById("formTambah").addEventListener("submit", (e) => {
+        e.preventDefault();
+        const nominal = parseInt(document.getElementById("nominal").value);
+        const jenis = document.getElementById("jenis").value;
+        if (!nominal || !jenis) return;
+
+        const data = getData();
+        data.push({
+          nominal,
+          jenis,
+          tanggal: new Date().toISOString(),
+        });
+        saveData(data);
+        document.getElementById("formTambah").reset();
+        showTab("dashboard");
+
+        // Show success notification
+        const notification = document.createElement("div");
+        notification.className =
+          "fixed top-4 right-4 bg-green-500 text-white px-4 py-2 rounded-md shadow-lg flex items-center animate-fade-in";
+        notification.innerHTML = `
+        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-2" viewBox="0 0 20 20" fill="currentColor">
+          <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd" />
+        </svg>
+        Transaksi berhasil disimpan
+      `;
+        document.body.appendChild(notification);
+        setTimeout(() => {
+          notification.classList.remove("animate-fade-in");
+          notification.classList.add("animate-fade-out");
+          setTimeout(() => notification.remove(), 300);
+        }, 3000);
+      });
+
+      // Inisialisasi awal
+      updateDashboard();
+      showTab("dashboard");
+    </script>
+  </body>
+</html>
